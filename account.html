@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход и регистрация | Atelier Forma</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .account-stage {
+      width: min(100% - 64px, 1720px);
+      margin: 0 auto;
+      padding: 50px 0 90px;
+      border-top: 1px solid #d9d2c8;
+    }
+    .account-intro {
+      max-width: 720px;
+      margin-bottom: 46px;
+    }
+
+    .book {
+      position: relative;
+      width: min(520px, 100%);
+      height: 600px;
+      margin: 0 auto;
+      perspective: 2200px;
+    }
+
+    .sheet {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transform-origin: center center;
+      transition: transform .9s cubic-bezier(.55, .03, .3, 1);
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      padding: 50px 46px;
+      display: flex;
+      flex-direction: column;
+      background: #fbf9f5;
+      border: 1px solid rgba(17, 17, 17, .14);
+      box-shadow: 0 28px 56px rgba(30, 24, 16, .22);
+      backface-visibility: hidden;
+      overflow: hidden;
+    }
+    .page::before {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; left: 0;
+      width: 40px;
+      background: linear-gradient(90deg, rgba(0,0,0,.08), transparent);
+      pointer-events: none;
+    }
+
+    /* лицо листа — ВХОД, оборот — РЕГИСТРАЦИЯ */
+    .page.front { z-index: 2; }
+    .page.back  { transform: rotateY(180deg); }
+
+    #flip { position: absolute; opacity: 0; pointer-events: none; }
+    #flip:checked ~ .book .sheet { transform: rotateY(-180deg); }
+
+    .page-kicker {
+      color: #5c5852;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .book h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(30px, 3.4vw, 44px);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .book .sub {
+      color: #58524c;
+      font-size: 15px;
+      margin-bottom: 22px;
+    }
+    .field { margin-bottom: 15px; }
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #2d2a26;
+    }
+    .field input {
+      width: 100%;
+      height: 46px;
+      padding: 0 15px;
+      border: 1px solid rgba(17, 17, 17, .25);
+      background: #fff;
+      font: 15px Arial, Helvetica, sans-serif;
+      color: #111;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .field input:focus { border-color: #111; }
+    .book .button {
+      width: 100%;
+      min-height: 52px;
+      margin-top: 4px;
+    }
+    .turn {
+      margin-top: auto;
+      padding-top: 18px;
+      font-size: 14px;
+      color: #58524c;
+    }
+    .turn label {
+      color: #124e45;
+      font-weight: 800;
+      letter-spacing: .04em;
+      cursor: pointer;
+      border-bottom: 1px solid currentColor;
+    }
+    .corner {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 58px;
+      height: 58px;
+      cursor: pointer;
+      background: linear-gradient(135deg, transparent 50%, rgba(18,78,69,.16) 50%);
+      z-index: 5;
+    }
+    .corner::after {
+      content: "\21BB";
+      position: absolute;
+      right: 9px;
+      bottom: 3px;
+      font-size: 17px;
+      color: #124e45;
+      font-weight: 800;
+    }
+
+    @media (max-width: 640px) {
+      .book { height: 580px; }
+      .page { padding: 38px 26px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="top">
+    <a class="brand" href="index.html#top" aria-label="Atelier Forma">
+      <img class="brand-logo" src="assets/logo_atelier_forma.png" alt="Atelier Forma">
+    </a>
+    <nav class="main-nav" aria-label="Основная навигация">
+      <a href="index.html#collection">Коллекция</a>
+      <a href="index.html#course">Обучение</a>
+      <a href="gallery.html">Галерея</a>
+      <a href="account.html">Вход</a>
+      <a href="index.html#contacts">Контакты</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="account-stage">
+      <div class="account-intro">
+        <div class="section-kicker">Личный кабинет</div>
+        <h1 style="font-size:clamp(44px,5vw,88px);">Откройте свою страницу</h1>
+      </div>
+
+      <input type="checkbox" id="flip">
+
+      <div class="book">
+        <div class="sheet">
+          <div class="page front">
+            <div class="page-kicker">Вход</div>
+            <h2>С возвращением</h2>
+            <p class="sub">Войдите, чтобы продолжить заказ или курс.</p>
+            <div class="field">
+              <label for="l-email">E-mail</label>
+              <input id="l-email" type="email" placeholder="you@mail.ru">
+            </div>
+            <div class="field">
+              <label for="l-pass">Пароль</label>
+              <input id="l-pass" type="password" placeholder="********">
+            </div>
+            <a class="button primary" href="#">Войти</a>
+            <p class="turn">Нет аккаунта? <label for="flip">Перевернуть страницу &rarr;</label></p>
+            <label class="corner" for="flip" title="Перевернуть"></label>
+          </div>
+
+          <div class="page back">
+            <div class="page-kicker">Регистрация</div>
+            <h2>Создать аккаунт</h2>
+            <p class="sub">Несколько шагов — и вы в ателье.</p>
+            <div class="field">
+              <label for="r-name">Имя</label>
+              <input id="r-name" type="text" placeholder="Михаил">
+            </div>
+            <div class="field">
+              <label for="r-email">E-mail</label>
+              <input id="r-email" type="email" placeholder="you@mail.ru">
+            </div>
+            <div class="field">
+              <label for="r-pass">Пароль</label>
+              <input id="r-pass" type="password" placeholder="********">
+            </div>
+            <a class="button primary" href="#">Зарегистрироваться</a>
+            <p class="turn">Уже с нами? <label for="flip">Перелистнуть ко входу &larr;</label></p>
+            <label class="corner" for="flip" title="Перевернуть"></label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <span>Atelier Forma</span>
+      <p>Личный кабинет ателье: вход для постоянных клиентов и регистрация новых. Заполните форму и продолжите заказ или запись на курс.</p>
+    </div>
+    <div class="footer-about">
+      <span>Обо мне</span>
+      <p>Автор Клубович Михаил гр 301.</p>
+      <a href="about.html">О разработчике</a>
+      <a href="privacy.html">Политика конфиденциальности</a>
+      <a href="sitemap.xml">Карта сайта</a>
+      <a href="https://t.me/amarachn" target="_blank" rel="noopener">@amarachn</a>
+      <a href="https://www.bartc.by" target="_blank" rel="noopener">Сайт колледжа</a>
+    </div>
+  </footer>
+</body>
+</html>

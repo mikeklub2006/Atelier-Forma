@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Галерея — слайдер | Atelier Forma</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .gallery-section {
+      width: min(100% - 64px, 1720px);
+      margin: 0 auto;
+      padding: 60px 0 80px;
+      border-top: 1px solid #d9d2c8;
+    }
+    .gallery-section .lead { margin-bottom: 44px; }
+
+    .slider {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 76vh;
+      overflow: hidden;
+      border: 1px solid rgba(17, 17, 17, .14);
+      background: #111;
+    }
+    .slider > input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .slides {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform .6s cubic-bezier(.65, .05, .36, 1);
+    }
+    .slide {
+      position: relative;
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+    }
+    .slide > label {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: zoom-in;
+    }
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(.94);
+    }
+    .slide figcaption {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      padding: 46px 40px 28px;
+      color: #fff;
+      background: linear-gradient(0deg, rgba(8, 8, 8, .78), transparent);
+      pointer-events: none;
+    }
+    .slide figcaption span {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .8);
+    }
+    .slide figcaption b {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(24px, 3vw, 40px);
+      font-weight: 400;
+      letter-spacing: -.02em;
+    }
+
+    #g1:checked ~ .slides { transform: translateX(0%); }
+    #g2:checked ~ .slides { transform: translateX(-100%); }
+    #g3:checked ~ .slides { transform: translateX(-200%); }
+    #g4:checked ~ .slides { transform: translateX(-300%); }
+    #g5:checked ~ .slides { transform: translateX(-400%); }
+    #g6:checked ~ .slides { transform: translateX(-500%); }
+
+    .arrows label {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+      width: 56px;
+      height: 56px;
+      align-items: center;
+      justify-content: center;
+      color: #111;
+      font-size: 24px;
+      font-weight: 800;
+      background: rgba(244, 241, 236, .9);
+      border: 1px solid rgba(17, 17, 17, .2);
+      cursor: pointer;
+      z-index: 4;
+      backdrop-filter: blur(8px);
+      transition: background .2s;
+    }
+    .arrows label:hover { background: #fff; }
+    .arrows .prev { left: 22px; }
+    .arrows .next { right: 22px; }
+
+    #g1:checked ~ .arrows .a1,
+    #g2:checked ~ .arrows .a2,
+    #g3:checked ~ .arrows .a3,
+    #g4:checked ~ .arrows .a4,
+    #g5:checked ~ .arrows .a5,
+    #g6:checked ~ .arrows .a6 { display: flex; }
+
+    .dots {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      z-index: 5;
+    }
+    .dots label {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .45);
+      border: 1px solid rgba(255, 255, 255, .8);
+      cursor: pointer;
+      transition: transform .2s, background .2s;
+    }
+    .dots label:hover { transform: scale(1.25); }
+
+    #g1:checked ~ .dots label[for="g1"],
+    #g2:checked ~ .dots label[for="g2"],
+    #g3:checked ~ .dots label[for="g3"],
+    #g4:checked ~ .dots label[for="g4"],
+    #g5:checked ~ .dots label[for="g5"],
+    #g6:checked ~ .dots label[for="g6"] {
+      background: #fff;
+      transform: scale(1.35);
+    }
+
+    .gallery-hint {
+      margin-top: 18px;
+      color: #58524c;
+      font-size: 14px;
+      letter-spacing: .02em;
+    }
+
+    /* Лайтбокс на чистом CSS: открытие по :target, закрытие крестиком/фоном */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      background: rgba(12, 10, 8, .92);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .3s;
+    }
+    .lightbox:target {
+      opacity: 1;
+      visibility: visible;
+    }
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 86vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
+    }
+    .lightbox .backdrop {
+      position: absolute;
+      inset: 0;
+      cursor: zoom-out;
+    }
+    .lightbox .close {
+      position: absolute;
+      top: 26px;
+      right: 32px;
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #111;
+      font-size: 26px;
+      font-weight: 800;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, .15);
+      cursor: pointer;
+      z-index: 2;
+    }
+    .lightbox .close:hover { background: #f4f1ec; }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="top">
+    <a class="brand" href="index.html#top" aria-label="Atelier Forma">
+      <img class="brand-logo" src="assets/logo_atelier_forma.png" alt="Atelier Forma">
+    </a>
+    <nav class="main-nav" aria-label="Основная навигация">
+      <a href="index.html#collection">Коллекция</a>
+      <a href="index.html#course">Обучение</a>
+      <a href="gallery.html">Галерея</a>
+      <a href="account.html">Вход</a>
+      <a href="index.html#contacts">Контакты</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="gallery-section">
+      <div class="section-kicker">Галерея</div>
+      <h1 style="font-size:clamp(46px,5vw,92px);margin-bottom:24px;">Atelier Forma в кадре</h1>
+      <p class="lead">Ткани, эскизы и работа в ателье. Любое фото можно открыть в полном размере — кликните по слайду.</p>
+
+      <div class="slider">
+        <input type="radio" name="gallery" id="g1" checked>
+        <input type="radio" name="gallery" id="g2">
+        <input type="radio" name="gallery" id="g3">
+        <input type="radio" name="gallery" id="g4">
+        <input type="radio" name="gallery" id="g5">
+        <input type="radio" name="gallery" id="g6">
+
+        <div class="slides">
+          <figure class="slide">
+            <label for="lb1"><img src="assets/hero_mannequin_soft_light.jpg" alt="Манекен в мягком свете"></label>
+            <figcaption><span>01 — Ателье</span><b>Манекен в мягком свете</b></figcaption>
+          </figure>
+          <figure class="slide">
+            <label for="lb2"><img src="assets/collection_fabric_closeup.jpg" alt="Фактура ткани крупным планом"></label>
+            <figcaption><span>02 — Материалы</span><b>Фактура ткани</b></figcaption>
+          </figure>
+          <figure class="slide">
+            <label for="lb3"><img src="assets/collection_sketches.jpg" alt="Эскизы одежды"></label>
+            <figcaption><span>03 — Дизайн</span><b>Авторские эскизы</b></figcaption>
+          </figure>
+          <figure class="slide">
+            <label for="lb4"><img src="assets/repair_hands_dark.jpg" alt="Ремонт одежды"></label>
+            <figcaption><span>04 — Ремонт</span><b>Работа мастера</b></figcaption>
+          </figure>
+          <figure class="slide">
+            <label for="lb5"><img src="assets/course_tools.jpg" alt="Инструменты для шитья"></label>
+            <figcaption><span>05 — Школа</span><b>Инструменты шитья</b></figcaption>
+          </figure>
+          <figure class="slide">
+            <label for="lb6"><img src="assets/course_fabric_swatches.jpg" alt="Образцы ткани"></label>
+            <figcaption><span>06 — Палитра</span><b>Образцы тканей</b></figcaption>
+          </figure>
+        </div>
+
+        <div class="arrows">
+          <label class="prev a1" for="g6">‹</label><label class="next a1" for="g2">›</label>
+          <label class="prev a2" for="g1">‹</label><label class="next a2" for="g3">›</label>
+          <label class="prev a3" for="g2">‹</label><label class="next a3" for="g4">›</label>
+          <label class="prev a4" for="g3">‹</label><label class="next a4" for="g5">›</label>
+          <label class="prev a5" for="g4">‹</label><label class="next a5" for="g6">›</label>
+          <label class="prev a6" for="g5">‹</label><label class="next a6" for="g1">›</label>
+        </div>
+
+        <div class="dots">
+          <label for="g1"></label><label for="g2"></label><label for="g3"></label>
+          <label for="g4"></label><label for="g5"></label><label for="g6"></label>
+        </div>
+      </div>
+
+      <p class="gallery-hint">Перелистывайте стрелками или точками • клик по фото открывает его крупно</p>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lb1">
+    <a class="backdrop" href="#top" aria-label="Закрыть"></a>
+    <a class="close" href="#top" aria-label="Закрыть">×</a>
+    <img src="assets/hero_mannequin_soft_light.jpg" alt="Манекен в мягком свете">
+  </div>
+  <div class="lightbox" id="lb2">
+    <a class="backdrop" href="#top" aria-label="Закрыть"></a>
+    <a class="close" href="#top" aria-label="Закрыть">×</a>
+    <img src="assets/collection_fabric_closeup.jpg" alt="Фактура ткани">
+  </div>
+  <div class="lightbox" id="lb3">
+    <a class="backdrop" href="#top" aria-label="Закрыть"></a>
+    <a class="close" href="#top" aria-label="Закрыть">×</a>
+    <img src="assets/collection_sketches.jpg" alt="Эскизы одежды">
+  </div>
+  <div class="lightbox" id="lb4">
+    <a class="backdrop" href="#top" aria-label="Закрыть"></a>
+    <a class="close" href="#top" aria-label="Закрыть">×</a>
+    <img src="assets/repair_hands_dark.jpg" alt="Ремонт одежды">
+  </div>
+  <div class="lightbox" id="lb5">
+    <a class="backdrop" href="#top" aria-label="Закрыть"></a>
+    <a class="close" href="#top" aria-label="Закрыть">×</a>
+    <img src="assets/course_tools.jpg" alt="Инструменты для шитья">
+  </div>
+  <div class="lightbox" id="lb6">
+    <a class="backdrop" href="#top" aria-label="Закрыть"></a>
+    <a class="close" href="#top" aria-label="Закрыть">×</a>
+    <img src="assets/course_fabric_swatches.jpg" alt="Образцы ткани">
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <span>Atelier Forma</span>
+      <p>Пошив одежды, ремонт вещей и школа шитья. Спокойный премиальный стиль и работа под ваши мерки.</p>
+    </div>
+    <div class="footer-about">
+      <span>Обо мне</span>
+      <p>Автор Клубович Михаил гр 301.</p>
+      <a href="about.html">О разработчике</a>
+      <a href="privacy.html">Политика конфиденциальности</a>
+      <a href="sitemap.xml">Карта сайта</a>
+      <a href="https://t.me/amarachn" target="_blank" rel="noopener">@amarachn</a>
+      <a href="https://www.bartc.by" target="_blank" rel="noopener">Сайт колледжа</a>
+    </div>
+  </footer>
+</body>
+</html>
